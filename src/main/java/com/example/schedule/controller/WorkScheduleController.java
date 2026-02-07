@@ -21,7 +21,7 @@ public class WorkScheduleController {
 
     @GetMapping
     public List<WorkScheduleResponse> getSchedules(
-            @RequestParam(required = false) Long employeeId,
+            @RequestParam(required = false) Integer employeeId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate workingDate) {
         return workScheduleService.getSchedules(employeeId, workingDate);
     }
@@ -32,12 +32,12 @@ public class WorkScheduleController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<WorkScheduleResponse> updateSchedule(@PathVariable Long id, @RequestBody WorkScheduleRequest request) {
+    public ResponseEntity<WorkScheduleResponse> updateSchedule(@PathVariable Integer id, @RequestBody WorkScheduleRequest request) {
         return ResponseEntity.ok(workScheduleService.updateSchedule(id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteSchedule(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteSchedule(@PathVariable Integer id) {
         workScheduleService.deleteSchedule(id);
         return ResponseEntity.noContent().build();
     }
