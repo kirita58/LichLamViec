@@ -15,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -58,11 +59,11 @@ public class ExcelService {
                     continue;
                 }
 
-                Employee employee = employeeRepository.findByName(employeeName)
-                        .orElseGet(() -> employeeRepository.save(Employee.builder().name(employeeName).build()));
+                Employee employee = employeeRepository.findByFullName(employeeName)
+                        .orElseThrow(() -> new RuntimeException("Employee not found: " + employeeName));
 
                 Shift shift = shiftRepository.findByName(shiftName)
-                        .orElseGet(() -> shiftRepository.save(Shift.builder().name(shiftName).timeRange("Default").build()));
+                        .orElseThrow(() -> new RuntimeException("Shift not found: " + shiftName));
 
                 WorkSchedule schedule = WorkSchedule.builder()
                         .employee(employee)

@@ -25,7 +25,7 @@ public class WorkScheduleService {
     private final EmployeeRepository employeeRepository;
     private final ShiftRepository shiftRepository;
 
-    public List<WorkScheduleResponse> getSchedules(Long employeeId, LocalDate workingDate) {
+    public List<WorkScheduleResponse> getSchedules(Integer employeeId, LocalDate workingDate) {
         return workScheduleRepository.findByFilters(employeeId, workingDate)
                 .stream()
                 .map(this::mapToResponse)
@@ -43,13 +43,15 @@ public class WorkScheduleService {
                 .employee(employee)
                 .shift(shift)
                 .workingDate(request.getWorkingDate())
+                .note(request.getNote())
+                .status(request.getStatus() != null ? request.getStatus() : true)
                 .build();
 
         return mapToResponse(workScheduleRepository.save(schedule));
     }
 
     @Transactional
-    public WorkScheduleResponse updateSchedule(Long id, WorkScheduleRequest request) {
+    public WorkScheduleResponse updateSchedule(Integer id, WorkScheduleRequest request) {
         WorkSchedule schedule = workScheduleRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Work schedule not found"));
 
@@ -61,25 +63,32 @@ public class WorkScheduleService {
         schedule.setEmployee(employee);
         schedule.setShift(shift);
         schedule.setWorkingDate(request.getWorkingDate());
+        schedule.setNote(request.getNote());
+        if (request.getStatus() != null) {
+            schedule.setStatus(request.getStatus());
+        }
 
         return mapToResponse(workScheduleRepository.save(schedule));
     }
 
     @Transactional
-    public void deleteSchedule(Long id) {
-        if (!workScheduleRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Work schedule not found");
-        }
-        workScheduleRepository.deleteById(id);
+    public void deleteSchedule(Integer id) {
+        WorkSchedule schedule = workScheduleRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Work schedule not found"));
+        schedule.setIsDeleted(true);
+        workScheduleRepository.save(schedule);
     }
 
     private WorkScheduleResponse mapToResponse(WorkSchedule schedule) {
         return WorkScheduleResponse.builder()
                 .id(schedule.getId())
-                .employeeName(schedule.getEmployee().getName())
+                .employeeName(schedule.getEmployee().getFullName())
                 .shiftName(schedule.getShift().getName())
-                .timeRange(schedule.getShift().getTimeRange())
+                .startTime(schedule.getShift().getStartTime())
+                .endTime(schedule.getShift().getEndTime())
                 .workingDate(schedule.getWorkingDate())
+                .note(schedule.getNote())
+                .status(schedule.getStatus())
                 .build();
     }
 }

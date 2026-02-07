@@ -8,7 +8,9 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @Builder
 public class WorkScheduleRequest {
-    private Long employeeId;
-    private Long shiftId;
+    private Integer employeeId;
+    private Integer shiftId;
     private LocalDate workingDate;
+    private String note;
+    private Boolean status;
 }
